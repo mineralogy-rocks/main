@@ -55,7 +55,7 @@ Next.js-based frontend application.
 #### `/gems-labe`
 Gemological services website.
 
-**Stack:** Next.js 16, React 19, Tailwind CSS 4, Framer Motion, Three.js, Supabase, Resend
+**Stack:** Next.js 16, React 19, Tailwind CSS 4, Framer Motion, Three.js, Resend
 
 **🐳 Docker container name:** `gems-labe`
 **Local URL:** http://gemsla.be.local/

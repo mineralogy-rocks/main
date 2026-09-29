@@ -54,15 +54,19 @@ fi
 message_info "Starting backup process..."
 backup_file="${DB_BACKUP_DIR_PATH}/${BACKUP_NAME}"
 
-if docker-compose ps | grep -q "db"; then
-    if ! docker-compose -f docker-compose.yaml run --rm --no-deps db \
-        pg_dump "${CONNECTION_STRING}" --clean --no-owner --no-privileges -Fc -Z 6 > "${backup_file}"; then
-        message_error "Backup failed"
-        exit 1
-    fi
-else
-    message_error "Database container is not running"
-    exit 1
+# Command substitution rather than `docker-compose ps | grep -q db`: grep exits
+# on the first match, and the SIGPIPE that kills docker-compose becomes the
+# pipeline's status under `pipefail`, so the check failed on a running db.
+if [ -z "$(docker-compose -f docker-compose.yaml ps --status running -q db)" ]; then
+	message_error "Database container is not running"
+	message_suggestion "Start it with: docker-compose up -d db"
+	exit 1
+fi
+
+if ! docker-compose -f docker-compose.yaml run --rm --no-deps db \
+	pg_dump "${CONNECTION_STRING}" --clean --no-owner --no-privileges -Fc -Z 6 > "${backup_file}"; then
+	message_error "Backup failed"
+	exit 1
 fi
 
 
