@@ -48,9 +48,14 @@ services:
         volumes:
             - mailpit_data:/data
 
+    redis:
+        container_name: redis
+        image: redis:7-alpine
+        restart: unless-stopped
+
     backend:
         container_name: backend
-        build:
+        build: &backend-build
             context: ../backend
             dockerfile: ./compose/local/backend/Dockerfile
         command: /start
@@ -61,10 +66,12 @@ services:
             - db
             - nginx-dev
             - mailpit
-        env_file:
+            - redis
+            - celery-worker
+        env_file: &backend-env-file
             - ../backend/.envs/.local/.backend
             - ../backend/.envs/.prod/.do
-        environment:
+        environment: &backend-environment
             - POSTGRES_DB=${DB_NAME}
             - POSTGRES_USER=${DB_USER}
             - POSTGRES_PASSWORD=${DB_PASSWORD}
@@ -72,7 +79,9 @@ services:
             - POSTGRES_PORT=5432
             - DJANGO_EMAIL_HOST=mailpit
             - DJANGO_EMAIL_PORT=1025
-        volumes:
+            - CELERY_BROKER_URL=redis://redis:6379/0
+            - OPENAI_API_KEY=${OPENAI_API_KEY}
+        volumes: &backend-volumes
             - ../backend:/app
 
             - ./_data/media:/app/media
@@ -81,6 +90,18 @@ services:
             - "8000:8000"
         labels:
             - dev.orbstack.domains=*.local
+
+    celery-worker:
+        container_name: celery-worker
+        build: *backend-build
+        command: celery -A celery_app worker --beat --concurrency=2 --loglevel=info
+        restart: unless-stopped
+        depends_on:
+            - db
+            - redis
+        env_file: *backend-env-file
+        environment: *backend-environment
+        volumes: *backend-volumes
 
     erebus:
         restart: unless-stopped
