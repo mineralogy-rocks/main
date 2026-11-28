@@ -81,6 +81,7 @@ services:
             - DJANGO_EMAIL_PORT=1025
             - CELERY_BROKER_URL=redis://redis:6379/0
             - OPENAI_API_KEY=${OPENAI_API_KEY}
+            - OPENAI_PRIVATE_API_KEY=${OPENAI_PRIVATE_API_KEY}
         volumes: &backend-volumes
             - ../backend:/app
 
@@ -175,6 +176,19 @@ services:
             - "8081:8080"
         labels:
             - dev.orbstack.domains=gemsla.be.local
+
+    software-design:
+        container_name: software-design
+        restart: unless-stopped
+        build:
+            context: ../software-design
+            dockerfile: Dockerfile
+        volumes:
+            - ../software-design:/book
+        ports:
+            - "4200:4200"
+        labels:
+            - dev.orbstack.domains=software-design.local
 
 volumes:
     node_modules:
