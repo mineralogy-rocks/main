@@ -73,6 +73,15 @@ Python-based data management application.
 **Status:** Current working standard - follow this repository's structure and practices for new data management projects
 
 
+### Publications
+
+#### `/software-design`
+The book *Software Design in Geosciences*, written in Quarto (HTML, Typst PDF, EPUB).
+
+**🐳 Docker container name:** `software-design`
+**Local URL:** http://software-design.local/
+
+
 ## Development Patterns
 
 ### Infrastructure
