@@ -10,6 +10,10 @@ services:
             /bin/sh -c "envsubst '$${DOMAIN}' < /etc/nginx/nginx.template > /etc/nginx/nginx.conf && exec nginx -g 'daemon off;'"
         env_file:
             - ./.env
+        networks:
+            default:
+                aliases:
+                    - api.${DOMAIN}.local
         volumes:
             - ./nginx/nginx.template:/etc/nginx/nginx.template:ro
 
@@ -62,6 +66,10 @@ services:
         restart: unless-stopped
         links:
             - 'nginx-dev:api.dev.mindat.org'
+        networks:
+            default:
+                aliases:
+                    - api.internal
         depends_on:
             - db
             - nginx-dev
@@ -82,6 +90,7 @@ services:
             - CELERY_BROKER_URL=redis://redis:6379/0
             - OPENAI_API_KEY=${OPENAI_API_KEY}
             - OPENAI_PRIVATE_API_KEY=${OPENAI_PRIVATE_API_KEY}
+            - DJANGO_STOREFRONT_REVALIDATE_URL=http://gemsla.be.internal:8080/api/revalidate/store
         volumes: &backend-volumes
             - ../backend:/app
 
@@ -108,8 +117,6 @@ services:
         restart: unless-stopped
         depends_on:
             - backend
-        links:
-            - 'nginx-dev:api.${DOMAIN}.local'
         build:
             context: ../erebus
             dockerfile: Dockerfile
@@ -129,8 +136,10 @@ services:
         restart: unless-stopped
         depends_on:
              - backend
-        links:
-             - 'nginx-dev:api.${DOMAIN}.local'
+        networks:
+            default:
+                aliases:
+                    - keep-rocking.internal
         build:
             context: ../keep-rocking
             dockerfile: dev.Dockerfile
@@ -138,7 +147,8 @@ services:
             - ../keep-rocking/.envs/.local/.env
             - ../keep-rocking/.envs/.prod/.env
         environment:
-            - API_URL=http://api.${DOMAIN}.local
+            - API_URL=http://api.internal:8000
+            - NEXT_PUBLIC_API_URL=http://api.${DOMAIN}.local
         stdin_open: true
         volumes:
             - node_modules:/app/node_modules
@@ -155,8 +165,10 @@ services:
         depends_on:
           - nginx-dev
           - backend
-        links:
-            - 'nginx-dev:api.${DOMAIN}.local'
+        networks:
+            default:
+                aliases:
+                    - gemsla.be.internal
         build:
             context: ../gems-labe
             dockerfile: dev.Dockerfile
@@ -164,7 +176,7 @@ services:
             - ../gems-labe/.envs/.local/.env
         environment:
             - NEXT_PUBLIC_SITE_URL=http://gemsla.be.local
-            - API_URL=http://api.${DOMAIN}.local
+            - API_URL=http://api.internal:8000
             - NEXT_PUBLIC_API_URL=http://api.${DOMAIN}.local
             - NEXT_PUBLIC_GA_TEST_MEASUREMENT_ID=${NEXT_PUBLIC_GA_TEST_MEASUREMENT_ID:-}
         stdin_open: true
