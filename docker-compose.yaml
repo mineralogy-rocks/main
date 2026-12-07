@@ -136,10 +136,6 @@ services:
         restart: unless-stopped
         depends_on:
              - backend
-        networks:
-            default:
-                aliases:
-                    - keep-rocking.internal
         build:
             context: ../keep-rocking
             dockerfile: dev.Dockerfile
