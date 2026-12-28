@@ -28,7 +28,7 @@ http {
 		server_name api.${DOMAIN}.local;
 
 		keepalive_timeout 5;
-		client_max_body_size 20m;
+		client_max_body_size 25m;
 
 		location = /favicon.ico {
 			alias /var/www/static/img/favicon/favicon.ico;
@@ -62,7 +62,7 @@ http {
 		server_name ${DOMAIN}.local;
 
 		keepalive_timeout 5;
-		client_max_body_size 20m;
+		client_max_body_size 25m;
 
 		location = /favicon.ico {
 			alias /var/www/static/img/favicon/favicon.ico;

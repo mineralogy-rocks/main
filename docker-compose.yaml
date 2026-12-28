@@ -91,6 +91,7 @@ services:
             - OPENAI_API_KEY=${OPENAI_API_KEY}
             - OPENAI_PRIVATE_API_KEY=${OPENAI_PRIVATE_API_KEY}
             - DJANGO_STOREFRONT_REVALIDATE_URL=http://gemsla.be.internal:8080/api/revalidate/store
+            - TYPESAFE_API_KEY=${TYPESAFE_API_KEY}
         volumes: &backend-volumes
             - ../backend:/app
 
